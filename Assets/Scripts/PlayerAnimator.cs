@@ -22,7 +22,7 @@ public class PlayerAnimator : MonoBehaviour
         _playerVelocity = playerController.GetPlayerVelocity();
         _playerVelocity.y = 0;
         
-        anim.SetFloat("Velocity", playerController.GetPlayerVelocity().sqrMagnitude);
+        anim.SetFloat("Velocity", _playerVelocity.sqrMagnitude);
     }
 
     void OnEnable()
