@@ -29,18 +29,21 @@ public class PlayerInteractor : MonoBehaviour
             _interactable = _tempInteractable;
             _interactable?.OnHoverIn();
         }
-
     }
 
     private void OnTriggerExit(Collider other)
     {
-        _interactable?.OnHoverOff();
-        _interactable = null;
+        var interactable = other.GetComponent<IInteractable>();
+
+        if (interactable != null && interactable == _interactable)
+        {
+            _interactable.OnHoverOff();
+            _interactable = null;
+        }
     }
 
     private void Interact(InputAction.CallbackContext context)
     {
-        Debug.Log("Interact");
         _interactable?.OnInteract();
     }
 }
