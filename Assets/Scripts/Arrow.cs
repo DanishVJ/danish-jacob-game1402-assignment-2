@@ -7,17 +7,21 @@ public class Arrow : MonoBehaviour
     void Start()
     {
         _rb = GetComponent<Rigidbody>();
+        // Destroys missed arrows
         Invoke(nameof(DestroyAfter), 5f);
     }
 
     void FixedUpdate()
     {
-        _rb.rotation = Quaternion.LookRotation(_rb.linearVelocity);
+        // Make the arrow rotate to face where it's flying for realism
+        if (_rb.linearVelocity.sqrMagnitude > 0.1f)
+        {
+            _rb.rotation = Quaternion.LookRotation(_rb.linearVelocity);
+        }
     }
 
     void DestroyAfter()
     {
         Destroy(gameObject);
-        }
+    }
 }
-      

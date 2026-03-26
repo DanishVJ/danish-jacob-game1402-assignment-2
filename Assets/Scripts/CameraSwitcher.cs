@@ -16,16 +16,18 @@ public class CameraSwitcher : MonoBehaviour
     {
         playerController.OnStateUpdated -= SwitchCamera;
     }
-
+    
     private void SwitchCamera(PlayerState state)
     {
         switch (state)
         {
             case PlayerState.EXPLORE:
-                exploreCamera.Prioritize();
+                exploreCamera.Priority = 20;
+                aimCamera.Priority = 10;
                 break;
             case PlayerState.AIM:
-                aimCamera.Prioritize();
+                exploreCamera.Priority = 10;
+                aimCamera.Priority = 20;
                 break;
         }
     }

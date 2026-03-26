@@ -3,7 +3,6 @@ using UnityEngine.InputSystem;
 
 public class PlayerInteractor : MonoBehaviour
 {
-    // Input
     [SerializeField] private InputAction interactionInput;
 
     private IInteractable _interactable;
@@ -22,12 +21,13 @@ public class PlayerInteractor : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        // Check if the object we entered has the interactable interface
         _tempInteractable = other.GetComponent<IInteractable>();
 
         if(_tempInteractable != null)
         {
             _interactable = _tempInteractable;
-            _interactable?.OnHoverIn();
+            _interactable?.OnHoverIn(); // Show UI prompt
         }
     }
 
@@ -35,6 +35,7 @@ public class PlayerInteractor : MonoBehaviour
     {
         var interactable = other.GetComponent<IInteractable>();
 
+        // If we leave the specific object we were looking at, hide prompt
         if (interactable != null && interactable == _interactable)
         {
             _interactable.OnHoverOff();
@@ -44,6 +45,7 @@ public class PlayerInteractor : MonoBehaviour
 
     private void Interact(InputAction.CallbackContext context)
     {
+        // Fire the interaction logic on the target object
         _interactable?.OnInteract();
     }
 }

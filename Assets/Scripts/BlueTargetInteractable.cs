@@ -10,6 +10,7 @@ public class BlueTargetInteractable : MonoBehaviour, IInteractable
 
     private void Start()
     {
+        // If this script is on a child object, shrink the parent instead
         _targetToShrink = transform.parent != null ? transform.parent : transform;
     }
 
@@ -31,12 +32,14 @@ public class BlueTargetInteractable : MonoBehaviour, IInteractable
 
         _collected = true;
         Toast.Instance.HideToast();
+        GameManager.Instance.AddScore(10);
         
         StartCoroutine(ShrinkAndDestroy());
     }
 
     private IEnumerator ShrinkAndDestroy()
     {
+        // Visual feedback: Shrink the target to zero before deleting
         while (_targetToShrink.localScale.x > 0.01f)
         {
             _targetToShrink.localScale = Vector3.Lerp(_targetToShrink.localScale, Vector3.zero, Time.deltaTime * shrinkSpeed);

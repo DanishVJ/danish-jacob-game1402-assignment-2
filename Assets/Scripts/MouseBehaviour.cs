@@ -2,11 +2,19 @@ using UnityEngine;
 
 public class MouseBehaviour : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        // Hide the mouse
+        // Lock and hide the mouse for gameplay
         ShowMouse(false);
+    }
+    
+    void Update()
+    {
+        // Monitor the GameManager; if the game stops, return control of the mouse to the player
+        if (GameManager.Instance != null && !GameManager.Instance.IsGameActive)
+        {
+            ShowMouse(true);
+        }
     }
 
     public void ShowMouse(bool value)

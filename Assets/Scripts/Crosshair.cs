@@ -21,6 +21,7 @@ public class Crosshair : MonoBehaviour
 
     void Start()
     {
+        // Start hidden
         if (crossHairCanvas != null)
             crossHairCanvas.enabled = false;
     }
@@ -29,6 +30,7 @@ public class Crosshair : MonoBehaviour
     {
         _currentState = newState;
 
+        // Only enable the UI crosshair when the player is in AIM mode
         if (crossHairCanvas != null)
         {
             crossHairCanvas.enabled = (_currentState == PlayerState.AIM);
