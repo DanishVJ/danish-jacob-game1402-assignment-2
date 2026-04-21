@@ -1,6 +1,7 @@
 using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
 
 public class GameManager : Singleton<GameManager>
 {
@@ -8,6 +9,11 @@ public class GameManager : Singleton<GameManager>
     [SerializeField] private TextMeshProUGUI scoreText;
     [SerializeField] private TextMeshProUGUI timerText;
     [SerializeField] private GameObject restartButton;
+    [SerializeField] private GameObject resumeButton;
+    [SerializeField] private GameObject pausePanel;
+
+    [Header("Input Settings")]
+    [SerializeField] private InputAction pauseAction;
 
     [Header("Game Values")]
     [SerializeField] private float timeRemaining = 60f;
@@ -16,17 +22,15 @@ public class GameManager : Singleton<GameManager>
     private bool _isGameActive = true;
     
     public bool IsGameActive => _isGameActive;
-
-    protected override void Awake()
-    {
-        base.Awake(); // This performs the Singleton check
-    }
-
+    
     void Start()
     {
         UpdateScoreUI();
         Time.timeScale = 1; // Ensure time is moving at start
         restartButton.SetActive(false);
+        
+        // Ensure menu is closed at start
+        if(pausePanel != null) pausePanel.SetActive(false);
     }
 
     void Update()
@@ -73,15 +77,59 @@ public class GameManager : Singleton<GameManager>
         scoreText.text = "Score: " + _currentScore;
     }
 
+    private void OnEnable()
+    {
+        GameEvents.OnPlayerDeath += RestartGame;
+        pauseAction.Enable();
+        pauseAction.performed += OnPausePerformed;
+    }
+
+    private void OnDisable()
+    {
+        GameEvents.OnPlayerDeath -= RestartGame;
+        pauseAction.performed -= OnPausePerformed;
+        pauseAction.Disable();
+    }
+
+    private void OnPausePerformed(InputAction.CallbackContext context)
+    {
+        TogglePause();
+    }
+
+    // Handles button logic
+    private void UpdateMenuButtons()
+    {
+        // If game is active, show resume. If dead, show restart.
+        if (resumeButton != null) resumeButton.SetActive(_isGameActive);
+        if (restartButton != null) restartButton.SetActive(!_isGameActive);
+    }
+
+    public void TogglePause()
+    {
+        if (pausePanel == null) return;
+
+        bool isPaused = !pausePanel.activeSelf;
+    
+        // If we are opening the menu, refresh the buttons first
+        if (isPaused)
+        {
+            UpdateMenuButtons(); 
+        }
+
+        pausePanel.SetActive(isPaused);
+        Time.timeScale = isPaused ? 0 : 1;
+        Cursor.lockState = isPaused ? CursorLockMode.None : CursorLockMode.Locked;
+        Cursor.visible = isPaused;
+    }
+
     public void RestartGame()
     {
-        _isGameActive = false;
-        
-        // Show the restart button and pause the physics/game loop
-        restartButton.SetActive(true);
-        Time.timeScale = 0;
-
-        // Free the mouse for menu interaction
+        _isGameActive = false; // Player is dead
+        Time.timeScale = 0;    // Freeze game
+    
+        UpdateMenuButtons();   // Refresh buttons to show Restart
+        pausePanel.SetActive(true); // Force menu open
+    
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }

@@ -13,6 +13,7 @@ public class Enemy : MonoBehaviour
     [SerializeField] protected EnemyAnimator enemyAnimator; // Updated reference
     [SerializeField] private DamageSource damageSource;
     [SerializeField] protected int maxHealth = 3;
+    [SerializeField] private GameObject deathParticles;
     
     // Attack Variables
     [SerializeField] private float attackDistance = 1.5f; // Distance to trigger attack
@@ -167,6 +168,11 @@ public class Enemy : MonoBehaviour
         currentState = EnemyState.DIE;
         damageSource.enabled = false;
         agent.isStopped = true;
+        
+        if (deathParticles != null)
+        {
+            Instantiate(deathParticles, transform.position, Quaternion.identity);
+        }
         
         // Ensure all animation states are reset on death
         enemyAnimator.SetIdle(false);

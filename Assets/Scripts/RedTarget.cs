@@ -4,9 +4,10 @@ using System.Collections;
 public class RedTarget : TargetShrink
 {
     [SerializeField] private float shrinkSpeed = 5f;
+    [SerializeField] private AudioClip hitSound;
+    
     private bool _isDead = false;
-
-    // This creates the shortcut you want without needing a Start() method
+    
     private Transform _targetToShrink => transform;
 
     private void OnCollisionEnter(Collision collision)
@@ -17,6 +18,11 @@ public class RedTarget : TargetShrink
         {
             _isDead = true;
             GameManager.Instance.AddScore(10);
+            
+            if (hitSound != null)
+            {
+                AudioSource.PlayClipAtPoint(hitSound, transform.position);
+            }
             
             Destroy(collision.gameObject);
             

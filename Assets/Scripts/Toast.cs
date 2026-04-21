@@ -5,11 +5,22 @@ public class Toast : Singleton<Toast>
 {
     [SerializeField] private GameObject toastUI;
     [SerializeField] private TMP_Text toastText;
-
-    protected override void Awake()
+    
+    private void OnEnable()
     {
-        base.Awake();
+        GameEvents.OnPlayerDeath += ShowDeathMessage;
     }
+
+    private void OnDisable()
+    {
+        GameEvents.OnPlayerDeath -= ShowDeathMessage;
+    }
+
+    private void ShowDeathMessage()
+    {
+        ShowToast("GAME OVER! YOU DIED!");
+    }
+    // ------------------------
 
     void Start()
     {

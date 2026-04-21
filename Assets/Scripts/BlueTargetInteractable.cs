@@ -4,6 +4,7 @@ using System.Collections;
 public class BlueTargetInteractable : TargetShrink, IInteractable
 {
     [SerializeField] private float shrinkSpeed = 8f;
+    [SerializeField] private AudioClip pickupSound;
     
     private bool _collected;
     private Transform _targetToShrink;
@@ -33,6 +34,11 @@ public class BlueTargetInteractable : TargetShrink, IInteractable
         _collected = true;
         Toast.Instance.HideToast();
         GameManager.Instance.AddScore(10);
+        
+        if (pickupSound != null)
+        {
+            AudioSource.PlayClipAtPoint(pickupSound, transform.position);
+        }
         
         StartCoroutine(ShrinkAndDestroy(_targetToShrink, shrinkSpeed));
     }

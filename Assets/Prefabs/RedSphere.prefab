@@ -126,6 +126,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RedTarget
   shrinkSpeed: 5
+  hitSound: {fileID: 8300000, guid: d5fa630dc83346a4ca16f51a9589f261, type: 3}
 --- !u!114 &8551285767303786656
 MonoBehaviour:
   m_ObjectHideFlags: 0

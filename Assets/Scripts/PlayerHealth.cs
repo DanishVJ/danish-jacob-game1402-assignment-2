@@ -52,7 +52,7 @@ public class PlayerHealth : MonoBehaviour
 
         if (_currentHealth <= 0)
         {
-            GameManager.Instance.RestartGame();
+            GameEvents.OnPlayerDeath?.Invoke();
         }
         else
         {
