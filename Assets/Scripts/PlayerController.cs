@@ -17,13 +17,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float maxAimHeight = 2f;
     [SerializeField] private float minAimHeight = -1f;
 
-    [Space(10)]
-    [Header("Ground Check")]
-    [SerializeField] private Vector3 groundCheckOffset;
-    [SerializeField] private float groundCheckDistance = 0.2f;
-    [SerializeField] private float groundCheckRadius = 0.3f;
-    [SerializeField] private LayerMask groundLayer;
-
+    [Header("Combat")]
+    [SerializeField] private PlayerMeleeCombat meleeCombat;
+    
     public event Action OnJumpEvent;
     public event Action<PlayerState> OnStateUpdated;
     
@@ -35,30 +31,27 @@ public class PlayerController : MonoBehaviour
     private CharacterController _characterController;
     private Quaternion _targetRotation;
     private Vector3 _velocity;
-    private bool _isGrounded;
     private Vector3 _defaultAimTrackerPosition;
     private Vector3 _tempAimTrackerPosition;
 
     private PlayerState _currentState;
 
-    public bool IsGrounded() => _isGrounded;
+    // Use the built-in isGrounded property of the CharacterController
+    public bool IsGrounded() => _characterController.isGrounded;
     public Vector3 GetPlayerVelocity() => _velocity;
     
     void Start()
     {
         _characterController = GetComponent<CharacterController>();
 
-        // Set the default state
         _currentState = PlayerState.EXPLORE;
         OnStateUpdated?.Invoke(_currentState);
 
         _defaultAimTrackerPosition = aimTrack.localPosition;
     }
 
-    // Update is called once per frame
     void Update()
     {
-        // Stop all movement if the game is over or paused
         if (GameManager.Instance != null && !GameManager.Instance.IsGameActive)
         {
             _velocity = Vector3.zero;
@@ -81,29 +74,22 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        CheckGrounded();
-        
-        if(_isGrounded && _velocity.y < 0)
+        // CharacterController.isGrounded updates automatically during the Move() call
+        if(_characterController.isGrounded && _velocity.y < 0)
         {
             _velocity.y = -0.2f;
         }
     }
 
-    public void OnMove(InputValue value)
-    {
-        _moveInput = value.Get<Vector2>();
-    }
-
-    public void OnLook(InputValue value)
-    {
-        _lookInput = value.Get<Vector2>();
-    }
+    public void OnMove(InputValue value) => _moveInput = value.Get<Vector2>();
+    public void OnLook(InputValue value) => _lookInput = value.Get<Vector2>();
 
     public void OnJump()
     {
         if (GameManager.Instance != null && !GameManager.Instance.IsGameActive) return;
 
-        if(_isGrounded)
+        // Uses the built-in grounded check
+        if(_characterController.isGrounded)
         {
             _velocity.y = jumpVelocity;
             OnJumpEvent?.Invoke(); 
@@ -138,7 +124,6 @@ public class PlayerController : MonoBehaviour
 
         _moveDirection = _camRight * _moveInput.x + _camForward * _moveInput.y;
 
-        // movement-based rotation
         if (_moveDirection.sqrMagnitude > 0.01f)
         {
             _targetRotation = Quaternion.LookRotation(_moveDirection);
@@ -151,10 +136,7 @@ public class PlayerController : MonoBehaviour
 
     private void CalculateMovementAim()
     {
-        // rotate the player around the Y axis based on x input
         transform.Rotate(Vector3.up, rotationSpeedAimed * _lookInput.x * Time.deltaTime);
-
-        // WASD relates to where the player is currently facing
         _moveDirection = _moveInput.x * transform.right + _moveInput.y * transform.forward;
 
         _velocity = _velocity.y * Vector3.up + moveSpeedAimed * _moveDirection;
@@ -169,17 +151,11 @@ public class PlayerController : MonoBehaviour
         aimTrack.localPosition = _tempAimTrackerPosition;
     }
 
-    private void CheckGrounded()
+    public void OnAttack(InputValue value)
     {
-        _isGrounded = Physics.SphereCast(transform.position + groundCheckOffset, groundCheckRadius, Vector3.down, out RaycastHit hit, groundCheckDistance, groundLayer);
-    }
-    
-    void OnDrawGizmos()
-    {
-        Gizmos.color = Color.purple;
-        Gizmos.DrawSphere(transform.position + groundCheckOffset, groundCheckRadius);
-        Gizmos.DrawSphere(transform.position + groundCheckOffset + Vector3.down * groundCheckDistance, groundCheckRadius);
-        Gizmos.DrawCube(transform.position + groundCheckOffset + Vector3.down * groundCheckDistance / 2, 
-            new Vector3(1.5f * groundCheckRadius, groundCheckDistance, 1.5f * groundCheckRadius));
+        if (value.isPressed && meleeCombat != null)
+        {
+            meleeCombat.PerformAttack();
+        }
     }
 }

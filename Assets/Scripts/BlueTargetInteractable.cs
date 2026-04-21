@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections;
 
-public class BlueTargetInteractable : MonoBehaviour, IInteractable
+public class BlueTargetInteractable : TargetShrink, IInteractable
 {
     [SerializeField] private float shrinkSpeed = 8f;
     
@@ -34,18 +34,6 @@ public class BlueTargetInteractable : MonoBehaviour, IInteractable
         Toast.Instance.HideToast();
         GameManager.Instance.AddScore(10);
         
-        StartCoroutine(ShrinkAndDestroy());
-    }
-
-    private IEnumerator ShrinkAndDestroy()
-    {
-        // Visual feedback: Shrink the target to zero before deleting
-        while (_targetToShrink.localScale.x > 0.01f)
-        {
-            _targetToShrink.localScale = Vector3.Lerp(_targetToShrink.localScale, Vector3.zero, Time.deltaTime * shrinkSpeed);
-            yield return null; 
-        }
-
-        Destroy(_targetToShrink.gameObject);
+        StartCoroutine(ShrinkAndDestroy(_targetToShrink, shrinkSpeed));
     }
 }

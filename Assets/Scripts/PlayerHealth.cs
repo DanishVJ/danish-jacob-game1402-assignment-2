@@ -12,19 +12,36 @@ public class PlayerHealth : MonoBehaviour
 
     private int _currentHealth;
     private bool _isInvulnerable = false;
+    private Color[] _originalColors;
 
     void Start()
     {
         _currentHealth = maxHealth;
         UIManager.Instance.UpdateHealthDisplay(_currentHealth);
+
+        // Save the original colors of all mesh parts so we can restore them later
+        _originalColors = new Color[playerRenderers.Length];
+        for (int i = 0; i < playerRenderers.Length; i++)
+        {
+            if (playerRenderers[i] != null)
+                _originalColors[i] = playerRenderers[i].material.color;
+        }
     }
 
-    private void OnCollisionEnter(Collision collision)
+    private void OnCollisionStay(Collision collision)
     {
-        // Check if we hit an enemy/hazard tagged as ShootTarget
-        if (collision.gameObject.CompareTag("ShootTarget") && !_isInvulnerable)
+        // Filters out common "background" collisions
+        if (collision.gameObject.name == "Player" || collision.gameObject.name == "Ground") 
+            return;
+
+        // Uses GetComponentInParent so it finds the script even if you hit a child object
+        DamageSource source = collision.gameObject.GetComponentInParent<DamageSource>();
+
+        // Checkc (source.enabled) to make sure the enemy is in "Attack Mode"
+        if (source != null && source.enabled && !_isInvulnerable)
         {
-            TakeDamage(1);
+            Debug.Log("DANGER! Found DamageSource on: " + collision.gameObject.name);
+            TakeDamage(source.damageAmount);
         }
     }
 
@@ -48,22 +65,30 @@ public class PlayerHealth : MonoBehaviour
         _isInvulnerable = true;
         float timer = 0;
 
-        // Toggle mesh renderers on and off to create the flashing effect
+        // Flash the material color to Red to create the damage effect
         while (timer < invulnerabilityTime)
         {
             foreach (Renderer ren in playerRenderers)
             {
-                if (ren != null) ren.enabled = !ren.enabled;
+                if (ren != null) ren.material.color = Color.red;
             }
             
             yield return new WaitForSeconds(flickerDuration);
-            timer += flickerDuration;
+            
+            // Restore original color
+            for (int i = 0; i < playerRenderers.Length; i++)
+            {
+                if (playerRenderers[i] != null) playerRenderers[i].material.color = _originalColors[i];
+            }
+
+            yield return new WaitForSeconds(flickerDuration);
+            timer += (flickerDuration * 2);
         }
 
-        // Safety: Ensure all parts are back to visible after flickering
-        foreach (Renderer ren in playerRenderers)
+        // Safety: Ensure all parts are back to their original color
+        for (int i = 0; i < playerRenderers.Length; i++)
         {
-            if (ren != null) ren.enabled = true;
+            if (playerRenderers[i] != null) playerRenderers[i].material.color = _originalColors[i];
         }
         
         _isInvulnerable = false;

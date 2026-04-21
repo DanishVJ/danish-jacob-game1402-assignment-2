@@ -1,20 +1,14 @@
 using TMPro;
 using UnityEngine;
 
-public class Toast : MonoBehaviour
+public class Toast : Singleton<Toast>
 {
-    public static Toast Instance;
-
     [SerializeField] private GameObject toastUI;
     [SerializeField] private TMP_Text toastText;
 
-    void Awake()
+    protected override void Awake()
     {
-        if(Instance != null && Instance != this)
-        {
-            Destroy(this);
-        }
-        Instance = this;
+        base.Awake();
     }
 
     void Start()

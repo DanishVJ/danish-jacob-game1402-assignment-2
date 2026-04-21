@@ -2,10 +2,8 @@ using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
 
-public class GameManager : MonoBehaviour
+public class GameManager : Singleton<GameManager>
 {
-    public static GameManager Instance;
-    
     [Header("UI Settings")]
     [SerializeField] private TextMeshProUGUI scoreText;
     [SerializeField] private TextMeshProUGUI timerText;
@@ -19,10 +17,9 @@ public class GameManager : MonoBehaviour
     
     public bool IsGameActive => _isGameActive;
 
-    void Awake()
+    protected override void Awake()
     {
-        if (Instance == null) Instance = this;
-        else Destroy(gameObject);
+        base.Awake(); // This performs the Singleton check
     }
 
     void Start()

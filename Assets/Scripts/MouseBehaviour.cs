@@ -2,8 +2,12 @@ using UnityEngine;
 
 public class MouseBehaviour : MonoBehaviour
 {
+    private GameManager _gameManager;
+
     void Start()
     {
+     _gameManager = GameManager.Instance;
+
         // Lock and hide the mouse for gameplay
         ShowMouse(false);
     }
@@ -11,7 +15,7 @@ public class MouseBehaviour : MonoBehaviour
     void Update()
     {
         // Monitor the GameManager; if the game stops, return control of the mouse to the player
-        if (GameManager.Instance != null && !GameManager.Instance.IsGameActive)
+        if (_gameManager != null && !_gameManager.IsGameActive)
         {
             ShowMouse(true);
         }

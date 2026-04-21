@@ -5,5 +5,7 @@ public enum EnemyState
     IDLE,
     PATROL,
     CHASE,
-    ATTACK
+    ATTACK,
+    HIT,
+    DIE
 }

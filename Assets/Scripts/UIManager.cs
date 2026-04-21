@@ -1,18 +1,15 @@
 using UnityEngine;
 using TMPro;
 
-public class UIManager : MonoBehaviour
+public class UIManager : Singleton<UIManager>
 {
-    public static UIManager Instance;
-
     [SerializeField] private TextMeshProUGUI healthText;
     [SerializeField] private GameObject instructionPanel;
     [SerializeField] private float instructionDisplayTime = 5f;
 
-    void Awake()
+    protected override void Awake()
     {
-        if (Instance == null) Instance = this;
-        else Destroy(gameObject);
+        base.Awake();
     }
 
     void Start()

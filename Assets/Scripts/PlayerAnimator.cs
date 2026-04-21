@@ -3,6 +3,7 @@ using UnityEngine;
 public class PlayerAnimator : MonoBehaviour
 {
     [SerializeField] private PlayerController playerController;
+    [SerializeField] private PlayerMeleeCombat meleeCombat;
     [SerializeField] private Animator anim;
     
     Vector3 _playerVelocity;
@@ -24,12 +25,24 @@ public class PlayerAnimator : MonoBehaviour
     {
         playerController.OnJumpEvent += OnJump;
         playerController.OnStateUpdated += StateUpdate;
+
+        // Subscribe to the attack event to trigger the animation
+        if (meleeCombat != null)
+        {
+            meleeCombat.OnAttackPerformed += PlayAttackAnimation;
+        }
     }
 
     void OnDisable()
     {
         playerController.OnJumpEvent -= OnJump;
         playerController.OnStateUpdated -= StateUpdate;
+
+        // Unsubscribe to avoid memory leaks when the object is disabled
+        if (meleeCombat != null)
+        {
+            meleeCombat.OnAttackPerformed -= PlayAttackAnimation;
+        }
     }
 
     // Toggle the Aim Pose layer in the animator based on our current state
@@ -42,5 +55,11 @@ public class PlayerAnimator : MonoBehaviour
     {
         // Simple trigger for the jump animation
         anim.SetTrigger("Jump");
+    }
+    
+    public void PlayAttackAnimation()
+    {
+        Debug.Log("PlayAttackAnimation was called!");
+        anim.SetTrigger("Attack");
     }
 }

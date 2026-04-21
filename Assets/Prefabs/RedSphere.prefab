@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2806929114453352226}
   - component: {fileID: 5251419124900478467}
   - component: {fileID: 9035574865991322246}
+  - component: {fileID: 8551285767303786656}
   m_Layer: 0
   m_Name: RedSphere
   m_TagString: ShootTarget
@@ -125,3 +126,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RedTarget
   shrinkSpeed: 5
+--- !u!114 &8551285767303786656
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1038938710186099743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8913ee70a4ab2f74cacc90161b75c97f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamageSource
+  damageAmount: 1

@@ -6,7 +6,6 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField] private InputAction interactionInput;
 
     private IInteractable _interactable;
-    private IInteractable _tempInteractable;
 
     void OnEnable()
     {
@@ -21,12 +20,10 @@ public class PlayerInteractor : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        // Check if the object we entered has the interactable interface
-        _tempInteractable = other.GetComponent<IInteractable>();
-
-        if(_tempInteractable != null)
+        // Check if the object we entered has the interactable interface in one step
+        if (other.TryGetComponent(out IInteractable interactable))
         {
-            _interactable = _tempInteractable;
+            _interactable = interactable;
             _interactable?.OnHoverIn(); // Show UI prompt
         }
     }

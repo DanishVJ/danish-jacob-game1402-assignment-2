@@ -1,10 +1,13 @@
 using UnityEngine;
 using System.Collections;
 
-public class RedTarget : MonoBehaviour
+public class RedTarget : TargetShrink
 {
     [SerializeField] private float shrinkSpeed = 5f;
     private bool _isDead = false;
+
+    // This creates the shortcut you want without needing a Start() method
+    private Transform _targetToShrink => transform;
 
     private void OnCollisionEnter(Collision collision)
     {
@@ -16,20 +19,8 @@ public class RedTarget : MonoBehaviour
             GameManager.Instance.AddScore(10);
             
             Destroy(collision.gameObject);
-            StartCoroutine(ShrinkAndDestroy());
+            
+            StartCoroutine(ShrinkAndDestroy(_targetToShrink, shrinkSpeed));
         }
-    }
-
-    // To smoothly remove the target
-    private IEnumerator ShrinkAndDestroy()
-    {
-        while (transform.localScale.x > 0.01f)
-        {
-            // Lerp the scale down to zero over time
-            transform.localScale = Vector3.Lerp(transform.localScale, Vector3.zero, Time.deltaTime * shrinkSpeed);
-            yield return null; 
-        }
-
-        Destroy(gameObject);
     }
 }
