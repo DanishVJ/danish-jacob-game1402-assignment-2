@@ -178,3 +178,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65ad77277c2567649ad6fe062ce90041, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlueTarget
+  shrinkSpeed: 8
+  pickupSound: {fileID: 0}
